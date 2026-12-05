@@ -1,12 +1,26 @@
-# Build step #1: build the React front end
-FROM node:16-alpine AS build-step
+
+# Stage 1: Build React application
+FROM node:22-alpine AS build
+
 WORKDIR /app
 
-ENV PATH=/app/node_modules/.bin:$PATH
-ENV VITE_API_URL=http://127.0.0.1:5001
+COPY package*.json ./
+RUN npm ci
 
-COPY ./ ./
-RUN npm install
+COPY . .
 
-EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host"]
+ARG VITE_API_URL=/api
+ENV VITE_API_URL=$VITE_API_URL
+
+RUN npm run build
+
+
+# Stage 2: Serve production build
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
