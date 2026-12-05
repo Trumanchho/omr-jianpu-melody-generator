@@ -1,1 +1,5 @@
 __pycache__
+.DS_Store
+omr-project/.amplify/
+omr-project/node_modules/
+omr-project/dist/
