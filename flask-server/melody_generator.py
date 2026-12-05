@@ -1,3 +1,5 @@
+import os
+
 import mido
 from mido import Message, open_output, MidiFile, MidiTrack
 import time
@@ -88,6 +90,7 @@ def generate_midi_file(token_arr, duration, steps=0, filename='song'):
             pass
             #print(f"Invalid character '{token}' in input. Skipping.")
         prev_duration = duration
+    os.makedirs('output_midi', exist_ok=True)
     midi.save(f'output_midi/{filename}.mid')
 
 def play_notes(token_arr, duration):
